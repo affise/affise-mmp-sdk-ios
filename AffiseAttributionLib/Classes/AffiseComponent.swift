@@ -31,6 +31,7 @@ internal class AffiseComponent: AffiseApi {
 //        metricsManager.setEnabledMetrics(initProperties.enabledMetrics)
         firstAppOpenUseCase.onAppCreated()
 
+        retrieveReferrerUseCase.internalEventManager = internalEventManager
         moduleManager.initialize(
             app: app,
             dependencies: [
@@ -39,7 +40,8 @@ internal class AffiseComponent: AffiseApi {
                 networkService,
                 providersToJsonStringConverter,
                 postBackModelFactory,
-                postBackModelToJsonStringConverter
+                postBackModelToJsonStringConverter,
+                internalEventManager
             ]
         )
         persistentUseCase.initialize(moduleManager: moduleManager)
@@ -111,6 +113,10 @@ internal class AffiseComponent: AffiseApi {
         isFirstForUserUseCase: isFirstForUserUseCase
     )
     lazy var storeInternalEventUseCase: StoreInternalEventUseCase = StoreInternalEventUseCaseImpl(repository: internalEventsRepository)
+    private lazy var internalEventManager = InternalEventManager(
+        storeInternalEventUseCase: storeInternalEventUseCase,
+        sendDataToServerUseCase: sendDataToServerUseCase
+    )
     lazy var storeLogsUseCase: StoreLogsUseCase = StoreLogsUseCaseImpl(repository: logsRepository)
     lazy var isFirstForUserStorage: IsFirstForUserStorage = IsFirstForUserStorageImpl(logsManager: logsManager, fileManager: fileManager)
     lazy var isFirstForUserUseCase: IsFirstForUserUseCase = IsFirstForUserUseCaseImpl(isFirstForUserStorage: isFirstForUserStorage)

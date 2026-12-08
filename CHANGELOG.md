@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.19] - 2026-12-08
+
+### Changed
+
+- Update internal events
+- Update [`podspec`](https://github.com/affise/affise-podspecs) repository
+
 ## [1.7.18] - 2026-11-13
 
 ### Add
@@ -441,6 +448,7 @@
 - Improve `AffiseModuleManager`
 - Update for demo app
   
+[1.7.19]: https://github.com/affise/affise-mmp-sdk-ios/compare/1.7.18...1.7.19
 [1.7.18]: https://github.com/affise/affise-mmp-sdk-ios/compare/1.7.17...1.7.18
 [1.7.17]: https://github.com/affise/affise-mmp-sdk-ios/compare/1.7.16...1.7.17
 [1.7.16]: https://github.com/affise/affise-mmp-sdk-ios/compare/1.7.15...1.7.16

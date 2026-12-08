@@ -1,0 +1,43 @@
+name: 'Publish CocoaPods spec'
+description: 'Validate and publish one podspec to a Git Specs repository'
+
+inputs:
+  repo:
+    description: 'Name of the local CocoaPods Specs clone under CP_REPOS_DIR'
+    required: true
+  pod:
+    description: 'Pod name matching the podspec filename'
+    required: true
+  version:
+    description: 'SDK release version'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Publish podspec if missing
+      shell: bash
+      env:
+        SPECS_REPO: ${{ inputs.repo }}
+        POD_NAME: ${{ inputs.pod }}
+        LIB_VERSION: ${{ inputs.version }}
+      run: |
+        repos_dir="${CP_REPOS_DIR:-${CP_HOME_DIR:-$HOME/.cocoapods}/repos}"
+        specs_dir="$repos_dir/$SPECS_REPO"
+        specs_url=$(git -C "$specs_dir" config --get remote.origin.url)
+        branch=$(git -C "$specs_dir" symbolic-ref --short HEAD)
+
+        git -C "$specs_dir" fetch --no-tags origin "$branch"
+        spec_path="$POD_NAME/$LIB_VERSION/$POD_NAME.podspec.json"
+        if [[ $(git -C "$specs_dir" cat-file -t FETCH_HEAD:Specs 2>/dev/null) == tree ]]; then
+          spec_path="Specs/$spec_path"
+        fi
+        if git -C "$specs_dir" cat-file -e "FETCH_HEAD:$spec_path" 2>/dev/null; then
+          echo "$POD_NAME $LIB_VERSION is already published"
+          exit 0
+        fi
+
+        git -C "$specs_dir" merge --ff-only FETCH_HEAD
+        pod repo push "$SPECS_REPO" "$POD_NAME.podspec" \
+          --sources="$specs_url,https://cdn.cocoapods.org/" \
+          --use-json --no-overwrite --allow-warnings

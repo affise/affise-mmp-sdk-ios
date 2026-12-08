@@ -121,7 +121,10 @@ referrer.
 To add the SDK using Cocoapods, specify the version you want to use in your Podfile:
 
 ```ruby
-affise_version = '1.7.18'
+source 'https://github.com/affise/affise-podspecs.git'
+source 'https://cdn.cocoapods.org/'
+
+affise_version = '1.7.19'
 # Affise SDK library
 pod 'AffiseAttributionLib', affise_version
 # Affise modules
@@ -139,7 +142,7 @@ pod 'AffiseModule/TikTok', affise_version
 Get source directly from GitHub
 
 ```ruby
-affise_version = '1.7.18'
+affise_version = '1.7.19'
 # Affise SDK library
 pod 'AffiseAttributionLib', :git => 'https://github.com/affise/affise-mmp-sdk-ios.git', :tag => affise_version
 # Affise modules
@@ -579,15 +582,18 @@ By removing dependency or [disabling module programmatically](#manual-exclude-mo
 To add the SDK using Cocoapods, specify the version you want to use in your Podfile:
 
 ```ruby
+source 'https://github.com/affise/affise-podspecs.git'
+source 'https://cdn.cocoapods.org/'
+
 # Wrapper for StoreKit Ad Network 
-pod 'AffiseSKAdNetwork', '1.7.18'
+pod 'AffiseSKAdNetwork', '1.7.19'
 ```
 
 Get source directly from GitHub
 
 ```ruby
 # Wrapper for StoreKit Ad Network 
-pod 'AffiseSKAdNetwork', :git => 'https://github.com/affise/affise-mmp-sdk-ios.git', :tag => '1.7.18'
+pod 'AffiseSKAdNetwork', :git => 'https://github.com/affise/affise-mmp-sdk-ios.git', :tag => '1.7.19'
 ```
 
 For `swift` use:

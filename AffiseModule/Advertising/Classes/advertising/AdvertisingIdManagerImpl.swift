@@ -1,12 +1,21 @@
 import AdSupport
+import AffiseAttributionLib
 import AppTrackingTransparency
+import Foundation
 
 
 class AdvertisingIdManagerImpl : AdvertisingIdManager {
     
     private lazy var asIdentifierManager: ASIdentifierManager = ASIdentifierManager.shared() 
     
-    var advertisingId: String?
+    private let internalEventManager: InternalEventManager?
+    private let advertisingIdLock = NSLock()
+    private var advertisingId: String?
+    private var lastValidAdvertisingId: String?
+
+    init(internalEventManager: InternalEventManager?) {
+        self.internalEventManager = internalEventManager
+    }
     
     func initialize() {
         if #available(iOS 14, *) {
@@ -15,17 +24,33 @@ class AdvertisingIdManagerImpl : AdvertisingIdManager {
                     return
                 }
                 if status == .authorized {
-                    let adId = self.asIdentifierManager.advertisingIdentifier
-                    self.advertisingId = adId.uuidString
+                    self.updateAdvertisingId()
                 }
             }
         } else if asIdentifierManager.isAdvertisingTrackingEnabled {
-            let adId = self.asIdentifierManager.advertisingIdentifier
-            self.advertisingId = adId.uuidString
+            updateAdvertisingId()
         }
     }
     
+    private func updateAdvertisingId() {
+        let newValue = asIdentifierManager.advertisingIdentifier.uuidString
+        let isValid = newValue != "00000000-0000-0000-0000-000000000000"
+        advertisingIdLock.lock()
+        let previousValue = lastValidAdvertisingId
+        advertisingId = newValue
+        if isValid {
+            lastValidAdvertisingId = newValue
+        }
+        advertisingIdLock.unlock()
+
+        if let previousValue = previousValue, isValid, newValue != previousValue {
+            internalEventManager?.sendValueChange([.ADID: newValue])
+        }
+    }
+
     func getAdvertisingId() -> String? {
+        advertisingIdLock.lock()
+        defer { advertisingIdLock.unlock() }
         return advertisingId
     }
 

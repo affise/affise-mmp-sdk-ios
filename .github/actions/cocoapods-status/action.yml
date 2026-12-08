@@ -1,0 +1,103 @@
+name: 'CocoaPods publication status'
+description: 'Verify published podspecs and report per-package status'
+
+inputs:
+  repo:
+    description: 'Name of the local CocoaPods Specs clone under CP_REPOS_DIR'
+    required: true
+  version:
+    description: 'CocoaPods release version to verify'
+    required: true
+  packages:
+    description: 'Expected pods and their step outcomes, one PodName=outcome per line'
+    required: true
+  subspecs:
+    description: 'Expected direct subspecs, one PodName/SubspecName per line'
+    required: false
+  required-pod:
+    description: 'Pod whose absence makes the release fail'
+    required: true
+
+outputs:
+  icon:
+    description: 'Release status icon'
+    value: ${{ steps.verify.outputs.icon }}
+  report:
+    description: 'Multiline list of package statuses'
+    value: ${{ steps.verify.outputs.report }}
+  required_published:
+    description: 'Whether publication of the required pod was confirmed'
+    value: ${{ steps.verify.outputs.required_published }}
+
+runs:
+  using: composite
+  steps:
+    - name: Verify podspecs in remote Git Specs
+      id: verify
+      shell: bash
+      env:
+        SPECS_REPO: ${{ inputs.repo }}
+        LIB_VERSION: ${{ inputs.version }}
+        PACKAGE_OUTCOMES: ${{ inputs.packages }}
+        EXPECTED_SUBSPECS: ${{ inputs.subspecs }}
+        REQUIRED_POD: ${{ inputs.required-pod }}
+      run: |
+        repos_dir="${CP_REPOS_DIR:-${CP_HOME_DIR:-$HOME/.cocoapods}/repos}"
+        specs_dir="$repos_dir/$SPECS_REPO"
+        remote_ref=
+        spec_prefix=
+        if [[ -d "$specs_dir/.git" ]] &&
+          branch=$(git -C "$specs_dir" symbolic-ref --short HEAD) &&
+          git -C "$specs_dir" fetch --no-tags origin "$branch"; then
+          remote_ref=FETCH_HEAD
+          if [[ $(git -C "$specs_dir" cat-file -t FETCH_HEAD:Specs 2>/dev/null) == tree ]]; then
+            spec_prefix=Specs/
+          fi
+        else
+          echo "::warning::Could not fetch the remote Specs branch"
+        fi
+
+        icon=🟢
+        required_published=false
+        report=()
+        while IFS='=' read -r pod outcome; do
+          [[ -n "$pod" ]] || continue
+          spec_path="$spec_prefix$pod/$LIB_VERSION/$pod.podspec.json"
+          published_subspecs=
+          if [[ -n "$remote_ref" && ( "$outcome" == success || "$outcome" == failure ) ]] &&
+            published_subspecs=$(git -C "$specs_dir" show "$remote_ref:$spec_path" 2>/dev/null |
+              jq -er --arg name "$pod" --arg version "$LIB_VERSION" \
+                'select(.name == $name and .version == $version) | [.subspecs[]?.name] | join(" ")'); then
+            report+=("✅ $pod")
+            if [[ "$pod" == "$REQUIRED_POD" ]]; then
+              required_published=true
+            fi
+          else
+            published_subspecs=
+            report+=("❌ $pod")
+            icon=🟡
+            echo "::warning::Publication not confirmed for $pod $LIB_VERSION"
+          fi
+
+          while IFS= read -r entry; do
+            [[ "$entry" == "$pod/"* ]] || continue
+            subspec=${entry#*/}
+            if [[ " $published_subspecs " == *" $subspec "* ]]; then
+              report+=("✅ $entry")
+            else
+              report+=("❌ $entry")
+              icon=🟡
+              echo "::warning::Publication not confirmed for $entry $LIB_VERSION"
+            fi
+          done <<< "$EXPECTED_SUBSPECS"
+        done <<< "$PACKAGE_OUTCOMES"
+        if [[ "$required_published" == false ]]; then
+          icon=🔴
+        fi
+
+        {
+          printf 'icon=%s\nrequired_published=%s\n' "$icon" "$required_published"
+          echo 'report<<POD_STATUS'
+          printf '%s\n' "${report[@]}"
+          echo 'POD_STATUS'
+        } >> "$GITHUB_OUTPUT"

@@ -16,33 +16,48 @@ jobs:
   publish:
     name: Publish Affise SDK CocoaPods
     runs-on: macOS-latest
+    env:
+      CP_REPOS_DIR: ${{ github.workspace }}/.pod-repos
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       # Version
       - name: Version Tag
         id: version_tag
-        run: |
-          echo name: ${{ github.ref_name }}
-          echo ref: ${{ github.ref }}
-          if [ -n "${{ inputs.version }}" ]; then
-            echo Version: ${{ inputs.version }}
-            echo "VERSION=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
-          else
-            echo Version: ${{ github.ref_name }}
-            echo "VERSION=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-          fi
-      
-      - name: Pod trunk me
+        shell: bash
         env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN  }}
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
         run: |
-          pod trunk me
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Select a release tag or enter a version such as 1.7.19"
+            exit 1
+          fi
+          printf 'VERSION=%s\n' "$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Affise Specs
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ vars.AFFISE_SPECS_REPOSITORY || 'affise/affise-podspecs' }}
+          ref: refs/heads/main
+          path: .pod-repos/affise
+          token: ${{ secrets.AFFISE_SPECS_TOKEN }}
+
+      - name: Configure Affise Specs checkout
+        id: specs_setup
+        shell: bash
+        run: |
+          specs_dir="$CP_REPOS_DIR/affise"
+          git -C "$specs_dir" config user.name 'github-actions[bot]'
+          git -C "$specs_dir" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          branch=$(git -C "$specs_dir" symbolic-ref --short HEAD)
+          git -C "$specs_dir" branch --set-upstream-to="origin/$branch"
+          printf '%s\n' "$branch" > "$specs_dir/.git/cocoapods_branch"
 
       - name: Info
-        if: ${{ !cancelled() }}
         env:
           LIB_VERSION: ${{ steps.version_tag.outputs.VERSION }}
         run: |
@@ -54,73 +69,92 @@ jobs:
 
       # Publish
       - name: Publish AffiseAttributionLib Release
+        id: attribution
         continue-on-error: true
-        if: ${{ !cancelled() }}
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN  }}
-          LIB_VERSION: ${{ steps.version_tag.outputs.VERSION }}
-        run: |
-          pod trunk push AffiseAttributionLib.podspec --allow-warnings
+        if: ${{ !cancelled() && steps.specs_setup.outcome == 'success' }}
+        uses: ./.github/actions/publish-podspec
+        with:
+          repo: affise
+          pod: AffiseAttributionLib
+          version: ${{ steps.version_tag.outputs.VERSION }}
 
       # Publish
       - name: Publish AffiseSKAdNetwork Release
-        continue-on-error: true
-        if: ${{ !cancelled() }}
         id: skad
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN  }}
-          LIB_VERSION: ${{ steps.version_tag.outputs.VERSION }}
-        run: |
-          pod trunk push AffiseSKAdNetwork.podspec --allow-warnings
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.specs_setup.outcome == 'success' }}
+        uses: ./.github/actions/publish-podspec
+        with:
+          repo: affise
+          pod: AffiseSKAdNetwork
+          version: ${{ steps.version_tag.outputs.VERSION }}
 
       # Publish
       - name: Publish AffiseInternal Release
-        continue-on-error: true
-        if: ${{ !cancelled() }}
         id: internal
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN  }}
-          LIB_VERSION: ${{ steps.version_tag.outputs.VERSION }}
-        run: |
-          pod trunk push AffiseInternal.podspec --allow-warnings --synchronous
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.specs_setup.outcome == 'success' }}
+        uses: ./.github/actions/publish-podspec
+        with:
+          repo: affise
+          pod: AffiseInternal
+          version: ${{ steps.version_tag.outputs.VERSION }}
 
       # Publish
       - name: Publish AffiseModule Release
-        continue-on-error: true
-        if: ${{ !cancelled() }}
         id: module
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN  }}
-          LIB_VERSION: ${{ steps.version_tag.outputs.VERSION }}
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.specs_setup.outcome == 'success' }}
+        uses: ./.github/actions/publish-podspec
+        with:
+          repo: affise
+          pod: AffiseModule
+          version: ${{ steps.version_tag.outputs.VERSION }}
+
+      - name: Verify CocoaPods publication
+        id: publication
+        if: ${{ !cancelled() && steps.version_tag.outcome == 'success' }}
+        uses: ./.github/actions/cocoapods-status
+        with:
+          repo: affise
+          version: ${{ steps.version_tag.outputs.VERSION }}
+          required-pod: AffiseAttributionLib
+          # Keep expected pods listed even if their publish steps are disabled.
+          packages: |
+            AffiseAttributionLib=${{ steps.attribution.outcome }}
+            AffiseSKAdNetwork=${{ steps.skad.outcome }}
+            AffiseModule=${{ steps.module.outcome }}
+            AffiseInternal=${{ steps.internal.outcome }}
+          subspecs: |
+            AffiseModule/AdService
+            AffiseModule/Advertising
+            AffiseModule/AppsFlyer
+            AffiseModule/Google
+            AffiseModule/Hardware
+            AffiseModule/Link
+            AffiseModule/Persistent
+            AffiseModule/Status
+            AffiseModule/Subscription
+            AffiseModule/TikTok
+
+      - name: Notify Telegram of release status
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.publication.outcome == 'success' }}
+        uses: ./.github/actions/tg
+        with:
+          to: ${{ secrets.TELEGRAM_TO }}
+          token: ${{ secrets.TELEGRAM_TOKEN }}
+          format: markdown
+          disable_web_page_preview: true
+          message: |
+            ${{ steps.publication.outputs.icon }} iOS ${{ steps.version_tag.outputs.VERSION }} release
+
+            ${{ steps.publication.outputs.report }}
+
+            [Changelog](https://github.com/${{ github.repository }}/blob/${{ steps.version_tag.outputs.VERSION }}/CHANGELOG.md)
+
+      - name: Fail if AffiseAttributionLib is unavailable
+        if: ${{ !cancelled() && steps.publication.outputs.required_published == 'false' }}
         run: |
-          pod trunk push AffiseModule.podspec --allow-warnings --synchronous
-
-      - name: Tg Release failed
-        continue-on-error: true
-        id: tg_failed
-        if: ${{ failure() }}
-        uses: ./.github/actions/tg
-        with:
-          to: ${{ secrets.TELEGRAM_TO }}
-          token: ${{ secrets.TELEGRAM_TOKEN }}
-          format: markdown
-          disable_web_page_preview: true
-          message: |
-            🔴 iOS `${{ steps.version_tag.outputs.VERSION }}` release failed
-
-            [Github Action](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-
-      - name: Tg Release
-        continue-on-error: true
-        id: tg_success
-        if: ${{ success() }}
-        uses: ./.github/actions/tg
-        with:
-          to: ${{ secrets.TELEGRAM_TO }}
-          token: ${{ secrets.TELEGRAM_TOKEN }}
-          format: markdown
-          disable_web_page_preview: true
-          message: |
-            🟢 iOS `${{ steps.version_tag.outputs.VERSION }}` release
-
-            [Changelog](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md)
+          echo "::error::AffiseAttributionLib publication could not be confirmed in Affise Specs"
+          exit 1

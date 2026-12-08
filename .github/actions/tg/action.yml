@@ -25,8 +25,20 @@ runs:
   steps:
     - name: Send message
       shell: bash
+      env:
+        TG_CHAT_ID: ${{ inputs.to }}
+        TG_TOKEN: ${{ inputs.token }}
+        TG_MESSAGE: ${{ inputs.message }}
+        TG_DISABLE_WEB_PAGE_PREVIEW: ${{ inputs.disable_web_page_preview }}
+        TG_FORMAT: ${{ inputs.format }}
       run: |
-        curl -X POST \
+        payload=$(jq -nc \
+          --arg chat_id "$TG_CHAT_ID" \
+          --argjson disable_web_page_preview "$TG_DISABLE_WEB_PAGE_PREVIEW" \
+          --arg parse_mode "$TG_FORMAT" \
+          --arg text "$TG_MESSAGE" \
+          '{chat_id: $chat_id, disable_web_page_preview: $disable_web_page_preview, parse_mode: $parse_mode, text: $text}')
+        curl -fsS -X POST \
           -H 'Content-Type: application/json' \
-          -d '{"chat_id": "${{ inputs.to }}", "disable_web_page_preview": ${{ inputs.disable_web_page_preview }}, "parse_mode": "${{ inputs.format }}", "text": "${{ inputs.message }}"}' \
-          https://api.telegram.org/bot${{ inputs.token }}/sendMessage
+          -d "$payload" \
+          "https://api.telegram.org/bot$TG_TOKEN/sendMessage"

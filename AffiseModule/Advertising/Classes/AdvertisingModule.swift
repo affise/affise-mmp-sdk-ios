@@ -6,7 +6,9 @@ public final class AdvertisingModule: AffiseModule, AffiseAdvertisingApi {
 
     public override var version: String { BuildConfig.AFFISE_VERSION }
 
-    private lazy var advertisingIdManager: AdvertisingIdManager = AdvertisingIdManagerImpl()
+    private lazy var advertisingIdManager: AdvertisingIdManager = AdvertisingIdManagerImpl(
+        internalEventManager: get()
+    )
     
     private lazy var adidProvider: Provider = AdidProvider(advertisingIdManager: advertisingIdManager)
     private lazy var advertiserTrackingEnabledProvider: Provider = AdvertiserTrackingEnabledProvider(advertisingIdManager: advertisingIdManager)

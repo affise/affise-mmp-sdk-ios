@@ -10,10 +10,11 @@ class StoreInternalEventUseCaseImpl {
 
 extension StoreInternalEventUseCaseImpl: StoreInternalEventUseCase {
 
-    func storeInternalEvent(event: InternalEvent) {
+    func storeInternalEvent(event: InternalEvent, onSaved: (() -> Void)?) {
         DispatchQueue.global(qos:.background).async { [weak self] in
-            //Save event
-            self?.repository.storeEvent(event: event, urls: CloudConfig.urls)
+            guard let self = self else { return }
+            self.repository.storeEvent(event: event, urls: CloudConfig.urls)
+            onSaved?()
         }
     }
 }

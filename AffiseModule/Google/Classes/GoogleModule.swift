@@ -13,13 +13,15 @@ public final class GoogleModule: AffiseModule {
     private var newProviders: [Provider] = []
 
     override public func start() {
-        let firstAppOpenUseCase: FirstAppOpenUseCase? = get()
-        if firstAppOpenUseCase == nil {
+        guard let firstAppOpenUseCase: FirstAppOpenUseCase = get() else {
             print(AffiseModuleError.initModule(name: .Google).localizedDescription)
             return
         }
 
-        let useCase = GoogleOdmUseCaseImpl(firstAppOpenUseCase: firstAppOpenUseCase!)
+        let useCase = GoogleOdmUseCaseImpl(
+            firstAppOpenUseCase: firstAppOpenUseCase,
+            internalEventManager: get()
+        )
         let provider = OdmInfoProvider(googleOdmUseCase: useCase)
 
         googleOdmUseCase = useCase

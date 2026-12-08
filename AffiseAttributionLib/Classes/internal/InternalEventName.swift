@@ -3,10 +3,12 @@ import Foundation
 @objc
 internal enum InternalEventName: Int {
     case SESSION_START
+    case PROVIDER_VALUE_CHANGE
     
     var eventName: String {
         switch self {
         case .SESSION_START: return "SessionStart"
+        case .PROVIDER_VALUE_CHANGE: return "ProviderValueChange"
         }
     }
 }
