@@ -63,24 +63,26 @@ runs:
         while IFS='=' read -r pod outcome; do
           [[ -n "$pod" ]] || continue
           spec_path="$spec_prefix$pod/$LIB_VERSION/$pod.podspec.json"
+          pod_icon=✅
           published_subspecs=
           if [[ -n "$remote_ref" && ( "$outcome" == success || "$outcome" == failure ) ]] &&
             published_subspecs=$(git -C "$specs_dir" show "$remote_ref:$spec_path" 2>/dev/null |
               jq -er --arg name "$pod" --arg version "$LIB_VERSION" \
                 'select(.name == $name and .version == $version) | [.subspecs[]?.name] | join(" ")'); then
-            report+=("✅ $pod")
             if [[ "$pod" == "$REQUIRED_POD" ]]; then
               required_published=true
             fi
           else
             published_subspecs=
-            report+=("❌ $pod")
+            pod_icon=❌
             icon=🟡
             echo "::warning::Publication not confirmed for $pod $LIB_VERSION"
           fi
 
+          has_subspecs=false
           while IFS= read -r entry; do
             [[ "$entry" == "$pod/"* ]] || continue
+            has_subspecs=true
             subspec=${entry#*/}
             if [[ " $published_subspecs " == *" $subspec "* ]]; then
               report+=("✅ $entry")
@@ -90,6 +92,9 @@ runs:
               echo "::warning::Publication not confirmed for $entry $LIB_VERSION"
             fi
           done <<< "$EXPECTED_SUBSPECS"
+          if [[ "$has_subspecs" == false ]]; then
+            report+=("$pod_icon $pod")
+          fi
         done <<< "$PACKAGE_OUTCOMES"
         if [[ "$required_published" == false ]]; then
           icon=🔴

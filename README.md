@@ -2,7 +2,7 @@
 
 [![telegram](https://badges.ws/badge/Affise%20channel-08c?icon=telegram)](https://t.me/AffiseChangelog)
 [![latest release](https://badges.ws/github/release/affise/affise-mmp-sdk-ios)]((https://github.com/affise/affise-mmp-sdk-ios/releases/latest))
-![pod latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)
+[![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs)
 ![license](https://badges.ws/github/l/affise/affise-mmp-sdk-ios)
 ![lang size](https://badges.ws/github/lang-size/affise/affise-mmp-sdk-ios)
 ![last commit](https://badges.ws/github/last-commit/affise/affise-mmp-sdk-ios)
@@ -11,18 +11,18 @@
 
 | Pod                         | Version                   |
 | --------------------------- |:-------------------------:|
-| `AffiseAttributionLib`      | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/a/9/3/AffiseAttributionLib) |
-| `AffiseSKAdNetwork`         | [![latest](https://badges.ws/cocoapods/v/AffiseSKAdNetwork)](https://github.com/CocoaPods/Specs/tree/master/Specs/3/6/f/AffiseSKAdNetwork)    |
-| `AffiseModule/AdService`  | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/Advertising`  | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/AppsFlyer`    | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/Google`       | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/Hardware`       | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/Link`         | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/Persistent`   | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/Status`       | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/Subscription` | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
-| `AffiseModule/TikTok`       | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/)        |
+| `AffiseAttributionLib`      | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseSKAdNetwork`         | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/AdService`  | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/Advertising`  | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/AppsFlyer`    | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/Google`       | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/Hardware`       | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/Link`         | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/Persistent`   | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/Status`       | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/Subscription` | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AffiseModule/TikTok`       | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
 
 - [Affise Attribution iOS Library](#affise-attribution-ios-library)
 - [Description](#description)
@@ -118,13 +118,25 @@ referrer.
 
 ### Integrate as Cocoapods
 
+> [!CAUTION]
+>
+> 🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥
+>
+> [Since December 2nd 2026 CocoaPods is Read-only](https://blog.cocoapods.org/CocoaPods-Specs-Repo/)
+>
+> Versions `1.7.19+` are using [custom сocoapods repo](https://github.com/affise/affise-podspecs).
+>
+> Previously published versions remain available on `CocoaPods`.
+>
+> 🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥
+
 To add the SDK using Cocoapods, specify the version you want to use in your Podfile:
 
 ```ruby
 source 'https://github.com/affise/affise-podspecs.git'
 source 'https://cdn.cocoapods.org/'
 
-affise_version = '1.7.19'
+affise_version = '1.7.20'
 # Affise SDK library
 pod 'AffiseAttributionLib', affise_version
 # Affise modules
@@ -142,7 +154,7 @@ pod 'AffiseModule/TikTok', affise_version
 Get source directly from GitHub
 
 ```ruby
-affise_version = '1.7.19'
+affise_version = '1.7.20'
 # Affise SDK library
 pod 'AffiseAttributionLib', :git => 'https://github.com/affise/affise-mmp-sdk-ios.git', :tag => affise_version
 # Affise modules
@@ -278,16 +290,16 @@ Affise
 
 | Module         | Version                                                                              |
 | -------------- |:------------------------------------------------------------------------------------:|
-| `AdService`    | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `Advertising`  | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `AppsFlyer`    | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `Google`       | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `Hardware`       | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `Link`         | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `Persistent`   | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `Status`       | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `Subscription` | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `TikTok`       | [![latest](https://badges.ws/cocoapods/v/AffiseAttributionLib)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
+| `AdService`    | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `Advertising`  | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `AppsFlyer`    | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `Google`       | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `Hardware`       | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `Link`         | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `Persistent`   | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `Status`       | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `Subscription` | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `TikTok`       | [![pod v1.7.20](https://badges.ws/badge/pod-v1.7.20-3b82f6)](https://github.com/affise/affise-podspecs) |
 
 #### Installed active modules
 
@@ -586,14 +598,14 @@ source 'https://github.com/affise/affise-podspecs.git'
 source 'https://cdn.cocoapods.org/'
 
 # Wrapper for StoreKit Ad Network 
-pod 'AffiseSKAdNetwork', '1.7.19'
+pod 'AffiseSKAdNetwork', '1.7.20'
 ```
 
 Get source directly from GitHub
 
 ```ruby
 # Wrapper for StoreKit Ad Network 
-pod 'AffiseSKAdNetwork', :git => 'https://github.com/affise/affise-mmp-sdk-ios.git', :tag => '1.7.19'
+pod 'AffiseSKAdNetwork', :git => 'https://github.com/affise/affise-mmp-sdk-ios.git', :tag => '1.7.20'
 ```
 
 For `swift` use:

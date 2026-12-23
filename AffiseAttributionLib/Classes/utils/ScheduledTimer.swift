@@ -8,11 +8,11 @@ internal class ScheduledTimer {
     init(interval: TimeInterval, repeats: Bool, onTimer: @escaping () -> Void) {
         self.onTimer = onTimer
         
-        self.timer = self.scheduledTimer(interval: interval, repeats: repeats)
+        self.timer = self.makeTimer(interval: interval, repeats: repeats)
         
         DispatchQueue.main.async { [weak self] in
             guard let timer = self?.timer else { return }
-            RunLoop.current.add(timer, forMode: .common)
+            RunLoop.main.add(timer, forMode: .common)
         }
     }
     
@@ -28,9 +28,9 @@ internal class ScheduledTimer {
         onTimer()
     }
 
-    private func scheduledTimer(interval: TimeInterval, repeats: Bool) -> Timer {
-        return Timer.scheduledTimer(
-            withTimeInterval: interval,
+    private func makeTimer(interval: TimeInterval, repeats: Bool) -> Timer {
+        return Timer(
+            timeInterval: interval,
             repeats: repeats
         ) { [weak self] _ in
             self?.onTimerExecute()
